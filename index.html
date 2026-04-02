@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ALMAZCON — Hasat Hızı Hesaplama</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1a0f;
+    --surface: #142018;
+    --surface2: #1c2e20;
+    --border: #2a3f2e;
+    --accent: #4ade80;
+    --accent-dim: #22c55e;
+    --accent-bg: #14291a;
+    --text: #e8f5ea;
+    --text-muted: #7a9e80;
+    --text-dim: #4a6b50;
+    --warn-bg: #2a1f0a;
+    --warn: #f59e0b;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg { width: 20px; height: 20px; }
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  header p {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .main { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .slider-item { margin-bottom: 14px; }
+  .slider-item:last-child { margin-bottom: 0; }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .slider-name {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .slider-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 70px;
+    text-align: right;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 0 4px var(--accent-bg);
+    transition: box-shadow 0.15s;
+  }
+
+  input[type=range]:active::-webkit-slider-thumb {
+    box-shadow: 0 0 0 6px var(--accent-bg);
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 0 4px var(--accent-bg);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0 14px;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .result-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+
+  .result-card.highlight {
+    background: var(--accent-bg);
+    border-color: #2d5a38;
+  }
+
+  .result-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .result-card.highlight .result-label {
+    color: var(--accent-dim);
+  }
+
+  .result-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .result-card.highlight .result-val {
+    color: var(--accent);
+  }
+
+  .result-unit {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .result-card.highlight .result-unit {
+    color: var(--accent-dim);
+  }
+
+  .warn-box {
+    display: none;
+    background: var(--warn-bg);
+    border: 1px solid #3d2e0a;
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--warn);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+
+  .warn-box.visible { display: block; }
+
+  .efficiency-bar-wrap {
+    margin-top: 14px;
+  }
+
+  .efficiency-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .efficiency-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .efficiency-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .efficiency-fill.low { background: var(--warn); }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="10" cy="6" r="3" fill="#0d1a0f"/>
+      <circle cx="5" cy="13" r="2.5" fill="#0d1a0f"/>
+      <circle cx="15" cy="13" r="2.5" fill="#0d1a0f"/>
+      <line x1="10" y1="9" x2="5" y2="13" stroke="#0d1a0f" stroke-width="1.5"/>
+      <line x1="10" y1="9" x2="15" y2="13" stroke="#0d1a0f" stroke-width="1.5"/>
+      <line x1="5" y1="13" x2="15" y2="13" stroke="#0d1a0f" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <div>
+    <h1>ALMAZCON Hasat Hesaplama</h1>
+    <p>Otonom üzüm hasat makinesi — hız & verim tahmini</p>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="card">
+    <div class="section-label">Hareket Parametreleri</div>
+
+    <div class="slider-item">
+      <div class="slider-header">
+        <span class="slider-name">Teker RPM (redüktör sonrası)</span>
+        <span class="slider-value" id="rpm-out">30 rpm</span>
+      </div>
+      <input type="range" id="rpm" min="10" max="100" step="1" value="30">
+    </div>
+
+    <div class="slider-item">
+      <div class="slider-header">
+        <span class="slider-name">İlerleme mesafesi</span>
+        <span class="slider-value" id="step-out">1.5 m</span>
+      </div>
+      <input type="range" id="step" min="0.5" max="3.0" step="0.1" value="1.5">
+    </div>
+
+    <div class="slider-item">
+      <div class="slider-header">
+        <span class="slider-name">Sıra arası genişlik</span>
+        <span class="slider-value" id="row-out">2.0 m</span>
+      </div>
+      <input type="range" id="row" min="1.0" max="3.0" step="0.1" value="2.0">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Hasat Parametreleri</div>
+
+    <div class="slider-item">
+      <div class="slider-header">
+        <span class="slider-name">Üzüm sayısı (cycle başına)</span>
+        <span class="slider-value" id="grapes-out">12 salkım</span>
+      </div>
+      <input type="range" id="grapes" min="5" max="20" step="1" value="12">
+    </div>
+
+    <div class="slider-item">
+      <div class="slider-header">
+        <span class="slider-name">Tek kesim süresi</span>
+        <span class="slider-value" id="cycle-out">1.0 s</span>
+      </div>
+      <input type="range" id="cycle" min="0.5" max="2.0" step="0.1" value="1.0">
+    </div>
+
+    <div class="slider-item">
+      <div class="slider-header">
+        <span class="slider-name">Salkım ağırlığı</span>
+        <span class="slider-value" id="weight-out">250 g</span>
+      </div>
+      <input type="range" id="weight" min="100" max="800" step="10" value="250">
+    </div>
+
+    <div class="slider-item">
+      <div class="slider-header">
+        <span class="slider-name">Günlük çalışma süresi</span>
+        <span class="slider-value" id="hours-out">8 sa</span>
+      </div>
+      <input type="range" id="hours" min="4" max="12" step="1" value="8">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Sonuçlar</div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-label">Araç hızı</div>
+        <div class="result-val" id="r-speed">—</div>
+        <div class="result-unit">km/h</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">İlerleme süresi</div>
+        <div class="result-val" id="r-movetime">—</div>
+        <div class="result-unit">saniye</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Cycle süresi</div>
+        <div class="result-val" id="r-totalcycle">—</div>
+        <div class="result-unit">saniye</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Hasat hızı</div>
+        <div class="result-val" id="r-harvest">—</div>
+        <div class="result-unit">m/saat</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Alan verimi</div>
+        <div class="result-val" id="r-area">—</div>
+        <div class="result-unit">da/saat</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Günlük alan</div>
+        <div class="result-val" id="r-daily">—</div>
+        <div class="result-unit">da/gün</div>
+      </div>
+      <div class="result-card highlight">
+        <div class="result-label">Saatlik hasat</div>
+        <div class="result-val" id="r-kgh">—</div>
+        <div class="result-unit">kg/saat</div>
+      </div>
+      <div class="result-card highlight">
+        <div class="result-label">Günlük hasat</div>
+        <div class="result-val" id="r-kgd">—</div>
+        <div class="result-unit">kg/gün</div>
+      </div>
+    </div>
+
+    <div class="efficiency-bar-wrap">
+      <div class="efficiency-header">
+        <span style="font-size:11px; color: var(--text-dim); text-transform:uppercase; letter-spacing:0.08em;">Kesim / ilerleme oranı</span>
+        <span style="font-family:'DM Mono',monospace; font-size:12px; color:var(--text-muted);" id="r-ratio">—</span>
+      </div>
+      <div class="efficiency-track">
+        <div class="efficiency-fill" id="eff-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="warn-box" id="warn-box"></div>
+  </div>
+
+</div>
+
+<footer>ALMAZCON Robotik ve Otomasyon — Prototip 2 · v1.0</footer>
+
+<script>
+const WHEEL_CIRC = Math.PI * 0.40;
+
+function calc() {
+  const grapes = +document.getElementById('grapes').value;
+  const weightG = +document.getElementById('weight').value;
+  const cycleTime = +document.getElementById('cycle').value;
+  const stepDist = +document.getElementById('step').value;
+  const rpm = +document.getElementById('rpm').value;
+  const hours = +document.getElementById('hours').value;
+  const rowWidth = +document.getElementById('row').value;
+
+  document.getElementById('rpm-out').textContent = rpm + ' rpm';
+  document.getElementById('grapes-out').textContent = grapes + ' salkım';
+  document.getElementById('weight-out').textContent = weightG + ' g';
+  document.getElementById('cycle-out').textContent = cycleTime.toFixed(1) + ' s';
+  document.getElementById('step-out').textContent = stepDist.toFixed(1) + ' m';
+  document.getElementById('hours-out').textContent = hours + ' sa';
+  document.getElementById('row-out').textContent = rowWidth.toFixed(1) + ' m';
+
+  const speedMs = (rpm * WHEEL_CIRC) / 60;
+  const speedKmh = speedMs * 3.6;
+  const moveTimeSec = stepDist / speedMs;
+  const harvestTimeSec = grapes * cycleTime;
+  const totalCycleSec = harvestTimeSec + moveTimeSec;
+  const harvestSpeedMph = (stepDist / totalCycleSec) * 3600;
+  const areaDaph = (harvestSpeedMph * rowWidth) / 1000;
+  const dailyArea = areaDaph * hours;
+  const cyclesPerHour = 3600 / totalCycleSec;
+  const kgPerHour = cyclesPerHour * (grapes * weightG / 1000);
+  const kgPerDay = kgPerHour * hours;
+
+  document.getElementById('r-speed').textContent = speedKmh.toFixed(2);
+  document.getElementById('r-movetime').textContent = moveTimeSec.toFixed(1);
+  document.getElementById('r-totalcycle').textContent = totalCycleSec.toFixed(1);
+  document.getElementById('r-harvest').textContent = Math.round(harvestSpeedMph);
+  document.getElementById('r-area').textContent = areaDaph.toFixed(2);
+  document.getElementById('r-daily').textContent = dailyArea.toFixed(1);
+  document.getElementById('r-kgh').textContent = Math.round(kgPerHour);
+  document.getElementById('r-kgd').textContent = Math.round(kgPerDay);
+
+  const harvestRatio = harvestTimeSec / totalCycleSec;
+  const pct = Math.round(harvestRatio * 100);
+  document.getElementById('r-ratio').textContent = pct + '% kesim';
+  const bar = document.getElementById('eff-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'efficiency-fill' + (pct < 40 ? ' low' : '');
+
+  const warn = document.getElementById('warn-box');
+  if (moveTimeSec > harvestTimeSec * 1.5) {
+    warn.className = 'warn-box visible';
+    warn.textContent = `İlerleme süresi (${moveTimeSec.toFixed(1)} s), kesim süresini (${harvestTimeSec.toFixed(1)} s) aşıyor — verimlilik düşük. İlerleme mesafesini azaltmayı veya cycle başına üzüm sayısını artırmayı değerlendirin.`;
+  } else {
+    warn.className = 'warn-box';
+  }
+}
+
+['grapes','weight','cycle','step','rpm','hours','row'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calc);
+});
+calc();
+</script>
+</body>
+</html>
